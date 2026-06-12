@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - MediRank</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f8f9fa; }
+        .navbar { background: linear-gradient(135deg, #64B5F6, #1565c0); padding: 15px 0; }
+        .navbar-brand { color: white !important; font-size: 1.5rem; font-weight: 700; }
+        .nav-link { color: rgba(255,255,255,0.9) !important; font-weight: 500; }
+        .nav-link:hover { color: #666 !important; }
+        .nav-link.active { color: #1565c0 !important; font-weight: 700; }
+        .btn-nav { background: white; color: #64B5F6; border-radius: 25px; padding: 8px 20px; font-weight: 600; }
+        .dashboard-header {
+        background: linear-gradient(135deg, #F5FAFF, #E3F2FD);
+        color: #0d47a1;
+        border-bottom: 2px solid #90CAF9;
+        padding: 40px 0;
+        }
+        .dashboard-header h1 { font-size: 2rem; font-weight: 800; }
+
+        .stat-card {
+            background: white; border-radius: 15px;
+            padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            text-align: center; margin-bottom: 20px;
+            border-top: 4px solid #64B5F6;
+        }
+        .stat-number { font-size: 2.5rem; font-weight: 800; color: #64B5F6; }
+        .stat-label { color: #666; margin-top: 5px; }
+
+        .card-section {
+            background: white; border-radius: 15px;
+            padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .card-section h5 {
+            color: #64B5F6; font-weight: 700;
+            margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 2px solid #e8eaf6;
+        }
+
+        .appointment-item {
+            background: #f8f9fa; border-radius: 12px;
+            padding: 15px; margin-bottom: 12px;
+            border-left: 4px solid #64B5F6;
+        }
+        .status-badge {
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600;
+        }
+        .status-PENDING { background: #fff3e0; color: #e65100; }
+        .status-CONFIRMED { background: #E3F2FD; color: #1565c0; }
+        .status-COMPLETED { background: #e3f2fd; color: #388e3c; }
+        .status-CANCELLED { background: #fce4ec; color: #c62828; }
+
+        .quick-action {
+            background: white; border-radius: 15px;
+            padding: 20px; text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s; cursor: pointer;
+            text-decoration: none; color: inherit;
+            display: block; margin-bottom: 20px;
+        }
+        .quick-action:hover { transform: translateY(-5px); color: inherit; }
+        .quick-action .icon {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(135deg, #64B5F6, #1565c0);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px; color: white; font-size: 1.5rem;
+        }
+        .quick-action h6 { font-weight: 700; color: #64B5F6; }
+
+        .profile-card {
+            background: white; border-radius: 15px;
+            padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            text-align: center; margin-bottom: 20px;
+        }
+        .avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: linear-gradient(135deg, #64B5F6, #1565c0);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px; color: white; font-size: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="fas fa-hospital-alt me-2"></i>MediRank
+        </a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="search.html">Search</a></li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="dashboard.html">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <button class="btn btn-nav" onclick="logout()">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Header -->
+<section class="dashboard-header">
+    <div class="container">
+        <h1>
+            <i class="fas fa-user-circle me-3"></i>
+            Welcome, <span id="userName">Patient</span>!
+        </h1>
+        <p class="mb-0 mt-2 opacity-75">
+            Manage your appointments and health records
+        </p>
+    </div>
+</section>
+
+<!-- Dashboard Content -->
+<div class="container py-4">
+    <div class="row">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+
+            <!-- Stats -->
+            <div class="row g-3 mb-4">
+                <div class="col-4">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalAppointments">0</div>
+                        <div class="stat-label">Total Appointments</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="stat-card">
+                        <div class="stat-number text-success" id="completedCount">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="stat-card">
+                        <div class="stat-number text-warning" id="pendingCount">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Appointments -->
+            <div class="card-section">
+                <h5>
+                    <i class="fas fa-calendar-alt me-2"></i>My Appointments
+                </h5>
+                <div id="appointmentList">
+                    <div class="text-center py-3">
+                        <div class="spinner-border text-primary spinner-border-sm"></div>
+                        <p class="text-muted mt-2">Loading appointments...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Hospitals -->
+            <div>
+                <div >
+                    <div >
+        
+                    </div>
+                    <div >
+                        
+                    </div>
+                    <div >
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Profile -->
+            <div class="profile-card">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h5 id="profileName" class="fw-bold">-</h5>
+                <p class="text-muted" id="profileEmail">-</p>
+                <span class="badge bg-primary rounded-pill px-3 py-2">
+                    <i class="fas fa-user me-1"></i>Patient
+                </span>
+            </div>
+
+            <!-- Quick Actions -->
+            <a href="search.html" class="quick-action">
+                <div class="icon"><i class="fas fa-hospital"></i></div>
+                <h6>Find Hospital</h6>
+                <small class="text-muted">Search by state & disease</small>
+            </a>
+
+            <a href="search.html" class="quick-action">
+                <div class="icon"><i class="fas fa-user-md"></i></div>
+                <h6>Find Doctor</h6>
+                <small class="text-muted">Browse specialist doctors</small>
+            </a>
+
+            <a href="index.html" class="quick-action">
+                <div class="icon"><i class="fas fa-chart-bar"></i></div>
+                <h6>Top Hospitals</h6>
+                <small class="text-muted">View ranked hospitals</small>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script>
+    window.onload = function() {
+        if (!isLoggedIn()) {
+            window.location.href = 'login.html';
+            return;
+        }
+        loadProfile();
+        loadAppointments();
+        loadDiseases();
+    };
+
+    function loadProfile() {
+        const user = getUserFromStorage();
+        document.getElementById('userName').textContent = user.name;
+        document.getElementById('profileName').textContent = user.name;
+        document.getElementById('profileEmail').textContent = user.email;
+    }
+
+    async function loadAppointments() {
+        try {
+            const userId = localStorage.getItem('userId') || 1;
+            const appointments = await getMyAppointments(userId);
+            const list = document.getElementById('appointmentList');
+
+            document.getElementById('totalAppointments').textContent =
+                appointments.length;
+            document.getElementById('completedCount').textContent =
+                appointments.filter(a => a.status === 'COMPLETED').length;
+            document.getElementById('pendingCount').textContent =
+                appointments.filter(a => a.status === 'PENDING').length;
+
+            if (appointments.length === 0) {
+                list.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No appointments yet.</p>
+                    <a href="search.html" class="btn btn-sm"
+                       style="background:#64B5F6; color:white; border-radius:10px;">
+                        Book Appointment
+                    </a>
+                </div>`;
+                return;
+            }
+
+            list.innerHTML = appointments.map(a => `
+            <div class="appointment-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold">
+                            <i class="fas fa-calendar me-2 text-primary"></i>
+                            ${a.appointmentDate}
+                        </div>
+                        <small class="text-muted">
+                            Appointment #${a.appointmentId}
+                        </small>
+                    </div>
+                    <span class="status-badge status-${a.status}">
+                        ${a.status}
+                    </span>
+                </div>
+            </div>`).join('');
+        } catch(e) {
+            document.getElementById('appointmentList').innerHTML =
+                '<p class="text-muted">Could not load appointments.</p>';
+        }
+    }
+
+    async function loadDiseases() {
+        try {
+            const diseases = await getAllDiseases();
+            const select = document.getElementById('quickDisease');
+            diseases.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.diseaseName;
+                opt.textContent = d.diseaseName;
+                select.appendChild(opt);
+            });
+        } catch(e) {}
+    }
+
+    function quickSearch() {
+        const state = document.getElementById('quickState').value;
+        const disease = document.getElementById('quickDisease').value;
+        if (!state) { alert('Please select a state!'); return; }
+        let url = `search.html?state=${state}`;
+        if (disease) url += `&disease=${disease}`;
+        window.location.href = url;
+    }
+</script>
+</body>
+</html>

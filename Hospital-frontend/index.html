@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Hospital Ranking System - Karnataka</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; }
+
+        .navbar {
+            background: white;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 12px 0;
+        }
+        .navbar-brand {
+            color: white !important;
+            font-size: 1.4rem; font-weight: 800;
+        }
+        .nav-link { color: white !important; font-weight: 500; }
+        .nav-link:hover { color: #666 !important; }
+        .nav-link.active { color: #1565c0 !important; font-weight: 700; }
+        .btn-nav { background: white; color: #64B5F6; border-radius: 25px;
+                   padding: 8px 20px; font-weight: 600; border: none; cursor: pointer; }
+        .btn-nav:hover { background: #e3f2fd; color: #64B5F6; }
+
+        .hero {
+            background: linear-gradient(135deg, #F5FAFF, #E3F2FD);
+            color: white; padding: 70px 0 50px; text-align: center;
+        }
+        .hero h1 { font-size: 2.8rem; font-weight: 800; margin-bottom: 10px; }
+        .hero p { font-size: 1.1rem; opacity: 0.9; margin-bottom: 30px; }
+
+        .karnataka-badge {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.5);
+            color: white; border-radius: 25px;
+            padding: 6px 20px; font-size: 0.9rem;
+            font-weight: 600; display: inline-block; margin-bottom: 20px;
+        }
+
+        .search-box {
+            background: white; border-radius: 15px;
+            padding: 30px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px; margin: 0 auto;
+        }
+        .search-box h4 { color: #64B5F6; margin-bottom: 5px; font-weight: 700; }
+        .search-box p { color: #666; font-size: 0.9rem; margin-bottom: 20px; }
+        .form-label { font-weight: 600; color: #555; font-size: 0.85rem; }
+        .form-control, .form-select {
+            border-radius: 10px; padding: 11px 15px;
+            border: 2px solid #e0e0e0; font-size: 0.95rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #64B5F6;
+            box-shadow: 0 0 0 3px rgba(26,35,126,0.1);
+        }
+        .btn-search {
+            background: linear-gradient(135deg, #64B5F6, #1565c0);
+            color: white; border: none; border-radius: 10px;
+            padding: 12px 30px; font-size: 1rem;
+            font-weight: 700; width: 100%;
+        }
+        .btn-search:hover { opacity: 0.9; color: white; }
+        .btn-clear-search {
+            background: #f5f5f5; color: #333; border: none;
+            border-radius: 10px; padding: 12px 20px;
+            font-weight: 600; width: 100%;
+        }
+
+        .search-tip {
+            background: #e8eaf6; border-radius: 10px;
+            padding: 10px 15px; margin-top: 15px;
+            font-size: 0.85rem; color: #3949ab;
+        }
+
+        .stats { background: #f8f9fa; padding: 50px 0; }
+        .stat-card {
+            text-align: center; padding: 25px;
+            background: white; border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-number { font-size: 2.2rem; font-weight: 800; color: #64B5F6; }
+        .stat-icon { font-size: 2rem; margin-bottom: 10px; }
+
+        .results-section {
+            padding: 50px 0; background: #f0f4ff;
+            display: none; border-top: 3px solid #64B5F6;
+        }
+        .results-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 10px;
+        }
+        .results-title { font-size: 1.4rem; font-weight: 700; color: #64B5F6; }
+        .filter-summary {
+            background: #e8eaf6; border-radius: 20px;
+            padding: 6px 15px; font-size: 0.85rem; color: #3949ab;
+            font-weight: 600;
+        }
+
+        .hospital-card {
+            background: white; border-radius: 15px;
+            padding: 22px; margin-bottom: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border-left: 5px solid #64B5F6;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .hospital-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .hospital-card.gold { border-left-color: #FFD700; }
+        .hospital-card.silver { border-left-color: #C0C0C0; }
+        .hospital-card.bronze { border-left-color: #CD7F32; }
+
+        .hospital-name { font-size: 1.25rem; font-weight: 700; color: #64B5F6; }
+        .rank-badge {
+            background: linear-gradient(135deg, #64B5F6, #1565c0);
+            color: white; border-radius: 25px;
+            padding: 4px 14px; font-size: 0.82rem; font-weight: 700;
+        }
+        .rank-badge.gold { background: linear-gradient(135deg, #f9a825, #f57f17); }
+        .rank-badge.silver { background: linear-gradient(135deg, #757575, #424242); }
+        .rank-badge.bronze { background: linear-gradient(135deg, #8d6e63, #5d4037); }
+
+        .score-badge {
+            background: #E3F2FD; color: #1565c0;
+            border-radius: 25px; padding: 4px 14px;
+            font-size: 0.82rem; font-weight: 700;
+        }
+        .budget-badge {
+            background: #fff3e0; color: #e65100;
+            border-radius: 25px; padding: 4px 14px;
+            font-size: 0.82rem; font-weight: 700;
+        }
+        .stat-pill {
+            background: #f5f5f5; border-radius: 20px;
+            padding: 3px 10px; font-size: 0.82rem;
+            display: inline-block; margin: 2px;
+        }
+        .btn-view {
+            background: linear-gradient(135deg, #64B5F6, #1565c0);
+            color: white; border: none; border-radius: 10px;
+            padding: 9px 22px; font-weight: 600;
+            text-decoration: none; display: inline-block;
+            white-space: nowrap;
+        }
+        .btn-view:hover { opacity: 0.9; color: white; }
+
+        .no-results {
+            text-align: center; padding: 50px 20px;
+            background: white; border-radius: 15px;
+        }
+
+        .features { padding: 70px 0; background: white; }
+        .section-title { text-align: center; margin-bottom: 45px; }
+        .section-title h2 { font-size: 2rem; font-weight: 800; color: #64B5F6; }
+        .feature-card {
+            padding: 25px; border-radius: 15px;
+            border: 2px solid #e8eaf6; text-align: center;
+            transition: all 0.3s; height: 100%;
+        }
+        .feature-card:hover {
+            border-color: #64B5F6;
+            box-shadow: 0 10px 30px rgba(26,35,126,0.1);
+            transform: translateY(-5px);
+        }
+        .feature-icon {
+            width: 65px; height: 65px; border-radius: 50%;
+            background: linear-gradient(135deg, #64B5F6, #1565c0);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 18px; color: white; font-size: 1.6rem;
+        }
+        .feature-card h5 { color: #778eb8; font-weight: 700; margin-bottom: 8px; }
+
+        .ranking-formula {
+            background: #f0f4ff; padding: 60px 0;
+        }
+        .formula-card {
+            background: white; border-radius: 15px;
+            padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .footer { background: #64B5F6; color: white; padding: 40px 0 20px; }
+        .footer h5 { font-weight: 700; margin-bottom: 15px; }
+        .footer p, .footer a { color: rgba(255,255,255,0.8); text-decoration: none; }
+        .footer a:hover { color: white; }
+
+        .user-greeting {
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px; padding: 8px 15px;
+            font-size: 0.9rem; color: white;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="fas fa-hospital-alt me-2"></i>MediRank 
+        </a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <a class="nav-link active" href="index.html">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="search.html">Search</a>
+                </li>
+                <li class="nav-item" id="navDashboard" style="display:none">
+                    <a class="nav-link" href="dashboard.html">Dashboard</a>
+                </li>
+                <li class="nav-item" id="navAdmin" style="display:none">
+                    <a class="nav-link" href="admin.html">Admin</a>
+                </li>
+                <li class="nav-item" id="userGreeting" style="display:none">
+                    <span class="user-greeting">
+                        <i class="fas fa-user me-1"></i>
+                        <span id="greetName"></span>
+                    </span>
+                </li>
+                <li class="nav-item" id="navLogout" style="display:none">
+                    <button class="btn btn-nav" onclick="logout()">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <h1><i class="fas fa-heartbeat me-2"></i>Smart Hospital Ranking</h1>
+        <p>Find the best hospitals in your district — ranked by success rate,<br>
+           doctor quality, patient satisfaction and your budget.</p>
+
+        <!-- Search Box -->
+        <div class="search-box">
+            <h4><i class="fas fa-search me-2 text-primary"></i>Find Your Hospital</h4>
+            <p>Select district, disease and budget — all filters work together</p>
+
+            <div class="row g-3">
+                <!-- District -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        <i class="fas fa-map-marker-alt me-1 text-danger"></i>
+                        District <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select" id="districtSelect">
+                        <option value="">Select District</option>
+                        <option>Bangalore Urban</option>
+                        <option>Bangalore Rural</option>
+                        <option>Mysuru</option>
+                        <option>Mangaluru</option>
+                        <option>Hubli-Dharwad</option>
+                        <option>Belagavi</option>
+                        <option>Shivamogga</option>
+                        <option>Tumakuru</option>
+                        <option>Davanagere</option>
+                        <option>Ballari</option>
+                        <option>Raichur</option>
+                        <option>Kalaburagi</option>
+                        <option>Hassan</option>
+                        <option>Kodagu</option>
+                        <option>Udupi</option>
+                        <option>Chikkamagaluru</option>
+                        <option>Kolar</option>
+                        <option>Chikkaballapur</option>
+                        <option>Ramanagara</option>
+                        <option>Mandya</option>
+                        <option>Chamrajnagar</option>
+                        <option>Koppal</option>
+                        <option>Gadag</option>
+                        <option>Haveri</option>
+                        <option>Uttara Kannada</option>
+                        <option>Bidar</option>
+                        <option>Yadgir</option>
+                        <option>Vijayapura</option>
+                        <option>Bagalkot</option>
+                        <option>Chitradurga</option>
+                    </select>
+                </div>
+
+                <!-- Disease -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        <i class="fas fa-virus me-1 text-warning"></i>
+                        Disease / Specialization
+                    </label>
+                    <select class="form-select" id="diseaseSelect">
+                        <option value="">All Diseases</option>
+                    </select>
+                </div>
+
+                <!-- Budget -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        <i class="fas fa-rupee-sign me-1 text-success"></i>
+                        Budget (₹ in Lakhs)
+                    </label>
+                    <input type="number" class="form-control"
+                           id="budgetInput"
+                           placeholder="e.g. 5"
+                           min="1" max="100">
+                </div>
+
+                <!-- Sort -->
+                <div class="col-md-3">
+                    <label class="form-label">
+                        <i class="fas fa-sort me-1 text-info"></i>
+                        Sort Results By
+                    </label>
+                    <select class="form-select" id="sortSelect">
+                        <option value="rank">Rank Score</option>
+                        <option value="success">Success Rate</option>
+                        <option value="rating">Patient Rating</option>
+                        <option value="cost">Cost Efficiency</option>
+                    </select>
+                </div>
+
+                <!-- Buttons -->
+                <div class="col-md-10">
+                    <button class="btn btn-search" onclick="searchHospitalsNow()">
+                        <i class="fas fa-search me-2"></i>
+                        Search & Rank Hospitals
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-clear-search" onclick="clearAll()">
+                        <i class="fas fa-redo me-1"></i>Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tip -->
+            <div class="search-tip">
+                <i class="fas fa-lightbulb me-2"></i>
+                <strong>Tip:</strong> Select a district to see ranked hospitals.
+                Add disease and budget filters to narrow down results.
+                Results show <strong>only after clicking Search</strong>.
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats -->
+<section class="stats">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon text-primary">
+                        <i class="fas fa-hospital"></i>
+                    </div>
+                    <div class="stat-number">30+</div>
+                    <div class="text-muted">Hospitals Listed</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon text-success">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="stat-number">30</div>
+                    <div class="text-muted">Districts Covered</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon text-warning">
+                        <i class="fas fa-virus"></i>
+                    </div>
+                    <div class="stat-number">20+</div>
+                    <div class="text-muted">Disease Categories</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon text-danger">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="stat-number">500+</div>
+                    <div class="text-muted">Verified Doctors</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search Results -->
+<section class="results-section" id="resultsSection">
+    <div class="container">
+        <div class="results-header">
+            <div>
+                <div class="results-title" id="resultsTitle">Results</div>
+                <div id="filterSummary" class="mt-1"></div>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm rounded-pill"
+                    onclick="clearResults()">
+                <i class="fas fa-times me-1"></i>Clear Results
+            </button>
+        </div>
+
+        <!-- Spinner -->
+        <div class="text-center py-4" id="searchSpinner" style="display:none">
+            <div class="spinner-border text-primary mb-3" role="status"></div>
+            <p class="text-muted">Finding best hospitals in your district...</p>
+        </div>
+
+        <!-- Results -->
+        <div id="hospitalResults"></div>
+    </div>
+</section>
+
+<!-- Ranking Formula -->
+<section class="ranking-formula">
+    <div class="container">
+        <div class="section-title">
+            <h2>How We Rank Hospitals</h2>
+            <p>Our transparent weighted formula for fair hospital ranking</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-8">
+                <div class="formula-card">
+                    <div class="row g-3">
+                        <div class="col-6 col-md-4 text-center">
+                            <div class="stat-number text-success">40%</div>
+                            <div class="fw-bold">Success Rate</div>
+                            <div class="progress mt-2" style="height:8px;">
+                                <div class="progress-bar bg-success" style="width:40%"></div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 text-center">
+                            <div class="stat-number text-primary">25%</div>
+                            <div class="fw-bold">Patient Rating</div>
+                            <div class="progress mt-2" style="height:8px;">
+                                <div class="progress-bar bg-primary" style="width:25%"></div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 text-center">
+                            <div class="stat-number text-info">20%</div>
+                            <div class="fw-bold">Doctor Rating</div>
+                            <div class="progress mt-2" style="height:8px;">
+                                <div class="progress-bar bg-info" style="width:20%"></div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 text-center">
+                            <div class="stat-number text-warning">10%</div>
+                            <div class="fw-bold">Infrastructure</div>
+                            <div class="progress mt-2" style="height:8px;">
+                                <div class="progress-bar bg-warning" style="width:10%"></div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 text-center">
+                            <div class="stat-number text-danger">5%</div>
+                            <div class="fw-bold">Cost Efficiency</div>
+                            <div class="progress mt-2" style="height:8px;">
+                                <div class="progress-bar bg-danger" style="width:5%"></div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4 text-center d-flex align-items-center justify-content-center">
+                            <div>
+                                <i class="fas fa-rupee-sign fa-2x text-success mb-2 d-block"></i>
+                                <div class="fw-bold">Budget Filter</div>
+                                <small class="text-muted">Filters by affordability</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="features">
+    <div class="container">
+        <div class="section-title">
+            <h2>Why Choose MediRank Karnataka?</h2>
+            <p>Your trusted hospital finder across all 30 districts of Karnataka</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h5>District-wise Ranking</h5>
+                    <p class="text-muted">Hospitals ranked within each district
+                    using our smart weighted formula.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <h5>Budget-based Filter</h5>
+                    <p class="text-muted">Enter your budget and we show only
+                    hospitals within your affordability range.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-virus"></i>
+                    </div>
+                    <h5>Disease Specialist Filter</h5>
+                    <p class="text-muted">Filter hospitals by disease specialization
+                    to find the right expert for your condition.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bed"></i>
+                    </div>
+                    <h5>Real-time Bed Availability</h5>
+                    <p class="text-muted">Check live bed availability including
+                    ICU, emergency and general ward beds.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h5>Easy Appointments</h5>
+                    <p class="text-muted">Book appointments with top doctors
+                    directly from our platform in just a few clicks.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h5>Verified Reviews</h5>
+                    <p class="text-muted">Read genuine patient reviews and ratings
+                    to make an informed healthcare decision.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h5><i class="fas fa-hospital-alt me-2"></i>MediRank </h5>
+                <p>Smart Hospital Ranking System covering all 30 districts
+                   of Karnataka. Helping patients find the best healthcare.</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="search.html">Search Hospitals</a></li>
+                    <li><a href="dashboard.html">My Dashboard</a></li>
+                    <li><a href="login.html">Login</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5>Districts Covered</h5>
+                <p>Bangalore Urban, Mysuru, Mangaluru,
+                   Hubli-Dharwad, Belagavi, Shivamogga,
+                   Udupi, Hassan and 22 more districts.</p>
+            </div>
+        </div>
+        <hr style="border-color: rgba(255,255,255,0.2); margin: 30px 0 20px;">
+        <p class="text-center" style="color:rgba(255,255,255,0.6);">
+            © 2026 MediRank Karnataka. All rights reserved.
+        </p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script>
+
+    // STEP 1: Check login on page load
+    window.onload = function() {
+        if (!isLoggedIn()) {
+            window.location.href = 'login.html';
+            return;
+        }
+        checkLoginStatus();
+        loadDiseases();
+    };
+
+    function checkLoginStatus() {
+        const user = getUserFromStorage();
+        document.getElementById('navLogout').style.display = 'block';
+        document.getElementById('userGreeting').style.display = 'block';
+        document.getElementById('greetName').textContent = user.name;
+        document.getElementById('navDashboard').style.display = 'block';
+
+        if (user.role === 'SUPER_ADMIN' || user.role === 'HOSPITAL_ADMIN') {
+            document.getElementById('navAdmin').style.display = 'block';
+        }
+    }
+
+    async function loadDiseases() {
+        try {
+            const diseases = await getAllDiseases();
+            const select = document.getElementById('diseaseSelect');
+            select.innerHTML = '<option value="">All Diseases</option>';
+            if (diseases && diseases.length > 0) {
+                diseases.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.diseaseName;
+                    opt.textContent = d.diseaseName;
+                    select.appendChild(opt);
+                });
+            }
+        } catch(e) {
+            console.log('Could not load diseases');
+        }
+    }
+
+    async function searchHospitalsNow() {
+        const district = document.getElementById('districtSelect').value;
+        const disease  = document.getElementById('diseaseSelect').value;
+        const budget   = document.getElementById('budgetInput').value;
+        const sortBy   = document.getElementById('sortSelect').value;
+
+        if (!district) {
+            alert('Please select a district first!');
+            return;
+        }
+
+        // Show results section
+        const resultsSection = document.getElementById('resultsSection');
+        resultsSection.style.display = 'block';
+        document.getElementById('searchSpinner').style.display = 'block';
+        document.getElementById('hospitalResults').innerHTML = '';
+        document.getElementById('resultsTitle').textContent = 'Searching...';
+        document.getElementById('filterSummary').innerHTML = '';
+
+        resultsSection.scrollIntoView({ behavior: 'smooth' });
+
+        try {
+            // Build URL
+            let url = 'http://localhost:8081/api/hospitals/search?state='
+                      + encodeURIComponent(district);
+            if (disease && disease.trim() !== '') {
+                url += '&disease=' + encodeURIComponent(disease);
+            }
+
+            const response = await fetch(url);
+            let hospitals = await response.json();
+
+            // Budget filter — filter by cost efficiency
+            // Higher costEfficiency = more affordable
+            // Budget in lakhs: > 10 lakhs = any hospital
+            // 5-10 lakhs = costEfficiency >= 7
+            // < 5 lakhs = costEfficiency >= 8.5
+            if (budget && budget > 0) {
+                const b = parseFloat(budget);
+                if (b < 5) {
+                    hospitals = hospitals.filter(h => h.costEfficiency >= 8.5);
+                } else if (b < 10) {
+                    hospitals = hospitals.filter(h => h.costEfficiency >= 7.0);
+                }
+                // > 10 lakhs: no filter, show all
+            }
+
+            // Sort
+            if (sortBy === 'rank') {
+                hospitals.sort((a, b) => b.rankScore - a.rankScore);
+            } else if (sortBy === 'success') {
+                hospitals.sort((a, b) => b.successRate - a.successRate);
+            } else if (sortBy === 'rating') {
+                hospitals.sort((a, b) => b.patientRating - a.patientRating);
+            } else if (sortBy === 'cost') {
+                hospitals.sort((a, b) => b.costEfficiency - a.costEfficiency);
+            }
+
+            document.getElementById('searchSpinner').style.display = 'none';
+
+            // Filter summary
+            let summaryParts = [];
+            summaryParts.push(`<span class="filter-summary">
+                <i class="fas fa-map-marker-alt me-1"></i>${district}</span>`);
+            if (disease) summaryParts.push(`<span class="filter-summary ms-2">
+                <i class="fas fa-virus me-1"></i>${disease}</span>`);
+            if (budget) summaryParts.push(`<span class="filter-summary ms-2">
+                <i class="fas fa-rupee-sign me-1"></i>₹${budget} Lakhs budget</span>`);
+            document.getElementById('filterSummary').innerHTML =
+                summaryParts.join('');
+
+            if (!hospitals || hospitals.length === 0) {
+                document.getElementById('resultsTitle').textContent =
+                    'No hospitals found';
+                document.getElementById('hospitalResults').innerHTML = `
+                    <div class="no-results bg-white rounded-3">
+                        <i class="fas fa-hospital-slash fa-3x text-muted mb-3 d-block"></i>
+                        <h5 class="text-muted">No hospitals match your search</h5>
+                        <p class="text-muted">Try increasing budget, removing disease filter,
+                        or selecting a different district.</p>
+                        <button class="btn btn-search mt-3"
+                                style="width:auto; padding:10px 25px;"
+                                onclick="clearAll()">
+                            Reset & Try Again
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            document.getElementById('resultsTitle').textContent =
+                hospitals.length + ' Hospital' +
+                (hospitals.length > 1 ? 's' : '') +
+                ' found in ' + district;
+
+            let html = '';
+            hospitals.forEach((h, index) => {
+                html += createHospitalCard(h, index + 1, budget);
+            });
+            document.getElementById('hospitalResults').innerHTML = html;
+
+        } catch(e) {
+            document.getElementById('searchSpinner').style.display = 'none';
+            document.getElementById('resultsTitle').textContent = 'Error';
+            document.getElementById('hospitalResults').innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Could not connect to server.
+                    Make sure Spring Boot is running on port 8081.
+                </div>`;
+        }
+    }
+
+    function createHospitalCard(h, rank, budget) {
+        const score = h.rankScore ? h.rankScore.toFixed(1) : '0.0';
+
+        let rankClass = '';
+        let badgeClass = '';
+        let medal = '';
+        if (rank === 1) {
+            rankClass = 'gold'; badgeClass = 'gold';
+            medal = '🥇';
+        } else if (rank === 2) {
+            rankClass = 'silver'; badgeClass = 'silver';
+            medal = '🥈';
+        } else if (rank === 3) {
+            rankClass = 'bronze'; badgeClass = 'bronze';
+            medal = '🥉';
+        }
+
+        const budgetLabel = budget ?
+            `<span class="budget-badge ms-2">
+                <i class="fas fa-rupee-sign me-1"></i>Within ₹${budget}L budget
+             </span>` : '';
+
+        return `
+        <div class="hospital-card ${rankClass}">
+            <div class="d-flex justify-content-between
+                        align-items-start flex-wrap gap-3">
+                <div class="flex-grow-1">
+                    <div class="d-flex align-items-center
+                                gap-2 mb-2 flex-wrap">
+                        <span class="rank-badge ${badgeClass}">
+                            ${medal} #${rank} in ${h.city}
+                        </span>
+                        <span class="score-badge">
+                            Score: ${score}
+                        </span>
+                        ${budgetLabel}
+                    </div>
+                    <div class="hospital-name">${h.name}</div>
+                    <div class="text-muted mt-1 mb-2">
+                        <i class="fas fa-map-marker-alt me-1 text-danger"></i>
+                        ${h.city}, Karnataka
+                        ${h.address ?
+                            `&nbsp;|&nbsp;<small>${h.address}</small>` : ''}
+                    </div>
+                    <div class="flex-wrap">
+                        <span class="stat-pill">
+                            <i class="fas fa-chart-line text-success me-1"></i>
+                            Success: <strong>${h.successRate}%</strong>
+                        </span>
+                        <span class="stat-pill">
+                            <i class="fas fa-star text-warning me-1"></i>
+                            Patient: <strong>${h.patientRating}/10</strong>
+                        </span>
+                        <span class="stat-pill">
+                            <i class="fas fa-user-md text-info me-1"></i>
+                            Doctor: <strong>${h.doctorRating}/10</strong>
+                        </span>
+                        <span class="stat-pill">
+                            <i class="fas fa-building text-secondary me-1"></i>
+                            Infra: <strong>${h.infrastructureScore}/10</strong>
+                        </span>
+                        <span class="stat-pill">
+                            <i class="fas fa-rupee-sign text-success me-1"></i>
+                            Affordability: <strong>${h.costEfficiency}/10</strong>
+                        </span>
+                    </div>
+                    ${h.specialization ? `
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            <i class="fas fa-stethoscope me-1"></i>
+                            Specializes in: <strong>${h.specialization}</strong>
+                        </small>
+                    </div>` : ''}
+                    ${h.contact ? `
+                    <div class="mt-1">
+                        <small class="text-muted">
+                            <i class="fas fa-phone me-1"></i>${h.contact}
+                        </small>
+                    </div>` : ''}
+                </div>
+                <div class="text-end">
+                    <a href="hospital.html?id=${h.hospitalId}"
+                       class="btn btn-view">
+                        <i class="fas fa-eye me-1"></i>View Details
+                    </a>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function clearResults() {
+        document.getElementById('resultsSection').style.display = 'none';
+        document.getElementById('hospitalResults').innerHTML = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearAll() {
+        document.getElementById('districtSelect').value = '';
+        document.getElementById('diseaseSelect').value = '';
+        document.getElementById('budgetInput').value = '';
+        document.getElementById('sortSelect').value = 'rank';
+        clearResults();
+    }
+</script>
+</body>
+</html>

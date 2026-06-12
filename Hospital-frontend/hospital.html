@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Details - MediRank Karnataka</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <style>
+        body { background: #F5FAFF; }
+
+        /* Hospital Header */
+        .hospital-header {
+            background: linear-gradient(135deg, #E3F2FD, #F5FAFF);
+            border-bottom: 2px solid #90CAF9;
+            padding: 35px 0;
+        }
+        .hospital-header h1 {
+            font-size: 1.9rem; font-weight: 800; color: #0d47a1;
+        }
+        .back-btn {
+            color: #1976d2; text-decoration: none;
+            font-weight: 600; font-size: 0.9rem;
+            display: inline-flex; align-items: center; gap: 6px;
+            margin-bottom: 12px;
+        }
+        .back-btn:hover { color: #0d47a1; }
+
+        /* Score Badge */
+        .score-big {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 25px;
+            text-align: center;
+            box-shadow: 0 3px 15px rgba(100,181,246,0.2);
+            border: 2px solid #90CAF9;
+        }
+        .score-big .number {
+            font-size: 2.5rem; font-weight: 900; color: #0d47a1;
+        }
+        .score-big .label { color: #666; font-size: 0.85rem; }
+
+        /* Info Cards */
+        .info-card {
+            background: white; border-radius: 15px;
+            padding: 22px; margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+            border: 1px solid #E3F2FD;
+        }
+        .info-card h5 {
+            color: #0d47a1; font-weight: 700;
+            margin-bottom: 18px; padding-bottom: 10px;
+            border-bottom: 2px solid #E3F2FD;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* Disease Section — Main Focus */
+        .disease-section {
+            background: linear-gradient(135deg, #E3F2FD, #F5FAFF);
+            border-radius: 15px; padding: 22px;
+            margin-bottom: 20px;
+            border: 2px solid #90CAF9;
+        }
+        .disease-section h5 {
+            color: #0d47a1; font-weight: 700;
+            margin-bottom: 15px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .disease-big-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: white; color: #0d47a1;
+            border: 2px solid #64B5F6;
+            border-radius: 25px; padding: 8px 18px;
+            font-size: 0.92rem; font-weight: 700;
+            margin: 4px; cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(100,181,246,0.15);
+        }
+        .disease-big-tag:hover {
+            background: #64B5F6; color: white;
+            transform: translateY(-2px);
+        }
+        .disease-big-tag i { color: #64B5F6; font-size: 1rem; }
+        .disease-big-tag:hover i { color: white; }
+
+        /* Stat Boxes */
+        .stat-box {
+            text-align: center; padding: 18px;
+            background: #F5FAFF; border-radius: 12px;
+            border: 1px solid #BBDEFB;
+        }
+        .stat-box .number {
+            font-size: 1.8rem; font-weight: 800;
+        }
+        .stat-box .label { color: #666; font-size: 0.85rem; }
+
+        /* Score Progress */
+        .score-item { margin-bottom: 14px; }
+        .score-label {
+            font-weight: 600; color: #333;
+            display: flex; justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        .progress {
+            height: 10px; border-radius: 10px;
+            background: #E3F2FD;
+        }
+
+        /* Bed Cards */
+        .bed-card {
+            text-align: center; padding: 18px;
+            background: #F5FAFF; border-radius: 12px;
+            border: 1px solid #BBDEFB;
+        }
+        .bed-card .number {
+            font-size: 2rem; font-weight: 800;
+        }
+        .bed-card .label { font-size: 0.82rem; color: #555; margin-top: 4px; }
+
+        /* Doctor Card */
+        .doctor-card {
+            background: #F5FAFF; border-radius: 12px;
+            padding: 15px; margin-bottom: 12px;
+            border-left: 4px solid #64B5F6;
+            display: flex; justify-content: space-between;
+            align-items: center;
+        }
+        .doctor-name { font-weight: 700; color: #0d47a1; }
+
+        /* Review Card */
+        .review-card {
+            background: #F5FAFF; border-radius: 12px;
+            padding: 15px; margin-bottom: 12px;
+            border: 1px solid #BBDEFB;
+        }
+        .stars { color: #ffc107; letter-spacing: 2px; }
+
+        /* Buttons */
+        .btn-book {
+            background: linear-gradient(135deg, #64B5F6, #1976d2);
+            color: white; border: none; border-radius: 12px;
+            padding: 13px; font-weight: 700; width: 100%;
+            font-size: 1rem;
+        }
+        .btn-book:hover { opacity: 0.9; color: white; }
+        .btn-review {
+            background: white; color: #1976d2;
+            border: 2px solid #64B5F6;
+            border-radius: 12px; padding: 11px;
+            font-weight: 700; width: 100%;
+            font-size: 0.95rem;
+        }
+        .btn-review:hover { background: #E3F2FD; }
+
+        /* Sticky sidebar */
+        .sticky-sidebar { position: sticky; top: 20px; }
+
+        /* Contact Info */
+        .contact-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 0; border-bottom: 1px solid #E3F2FD;
+            font-size: 0.9rem;
+        }
+        .contact-item:last-child { border-bottom: none; }
+        .contact-item i { color: #64B5F6; width: 18px; text-align: center; }
+
+        /* Modal */
+        .modal-header {
+            background: linear-gradient(135deg, #64B5F6, #1976d2);
+            color: white;
+        }
+        .modal-header .btn-close { filter: invert(1); }
+        .btn-confirm {
+            background: linear-gradient(135deg, #64B5F6, #1976d2);
+            color: white; border: none; border-radius: 10px;
+            padding: 11px 25px; font-weight: 700;
+        }
+
+        /* Not logged in banner */
+        .login-banner {
+            background: #E3F2FD; border-radius: 12px;
+            padding: 15px 20px; margin-bottom: 15px;
+            border: 1px solid #90CAF9; text-align: center;
+        }
+        .login-banner a {
+            color: #1976d2; font-weight: 700;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="fas fa-hospital-alt me-2"></i>MediRank Karnataka
+        </a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="index.html">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="search.html">Search</a>
+                </li>
+                <li class="nav-item" id="navDashboard" style="display:none">
+                    <a class="nav-link" href="dashboard.html">Dashboard</a>
+                </li>
+                <li class="nav-item" id="navAdmin" style="display:none">
+                    <a class="nav-link" href="admin.html">Admin</a>
+                </li>
+                <li class="nav-item" id="navLogin">
+                    <a class="btn btn-nav" href="login.html">Login</a>
+                </li>
+                <li class="nav-item" id="navLogout" style="display:none">
+                    <button class="btn btn-nav" onclick="logout()">
+                        Logout
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hospital Header -->
+<section class="hospital-header" id="hospitalHeader">
+    <div class="container">
+        <a class="back-btn" href="javascript:history.back()">
+            <i class="fas fa-arrow-left"></i> Back to Results
+        </a>
+        <div class="d-flex justify-content-between
+                    align-items-start flex-wrap gap-3">
+            <div class="flex-grow-1">
+                <h1 id="hospitalName">Loading...</h1>
+                <p class="mb-2" id="hospitalLocation">
+                    <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                </p>
+                <div id="headerTags"></div>
+            </div>
+            <div class="score-big">
+                <div class="number" id="rankScoreHeader">-</div>
+                <div class="label">Rank Score</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<div class="container py-4">
+    <div class="row">
+
+        <!-- Left Column -->
+        <div class="col-lg-8">
+
+            <!-- ===== DISEASE SECTION (Main Feature) ===== -->
+            <div class="disease-section" id="diseaseSection">
+                <h5>
+                    <i class="fas fa-stethoscope"
+                       style="color:#64B5F6"></i>
+                    This Hospital is Famous For
+                </h5>
+                <div id="diseaseTags">
+                    <div class="text-center py-2">
+                        <div class="spinner-border spinner-border-sm
+                                    text-primary"></div>
+                    </div>
+                </div>
+                <p class="text-muted mt-3 mb-0" style="font-size:0.85rem;">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Click on a disease to search other hospitals
+                    that specialize in the same treatment.
+                </p>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="info-card">
+                <h5>
+                    <i class="fas fa-chart-bar"
+                       style="color:#64B5F6"></i>
+                    Hospital Performance
+                </h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="stat-box">
+                            <div class="number text-success"
+                                 id="successRate">-</div>
+                            <div class="label">Success Rate</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-box">
+                            <div class="number text-warning"
+                                 id="patientRating">-</div>
+                            <div class="label">Patient Rating</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-box">
+                            <div class="number text-info"
+                                 id="doctorRating">-</div>
+                            <div class="label">Doctor Rating</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-box">
+                            <div class="number text-primary"
+                                 id="infraScore">-</div>
+                            <div class="label">Infrastructure</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bars -->
+                <div class="score-item">
+                    <div class="score-label">
+                        <span>Success Rate</span>
+                        <span id="srVal" class="text-success fw-bold">-</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success"
+                             id="srBar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">
+                        <span>Patient Rating</span>
+                        <span id="prVal" class="text-primary fw-bold">-</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-primary"
+                             id="prBar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">
+                        <span>Doctor Rating</span>
+                        <span id="drVal" class="text-info fw-bold">-</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-info"
+                             id="drBar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">
+                        <span>Infrastructure</span>
+                        <span id="irVal" class="text-warning fw-bold">-</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-warning"
+                             id="irBar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">
+                        <span>Cost Efficiency (Affordability)</span>
+                        <span id="costVal"
+                              class="text-success fw-bold">-</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success"
+                             id="costBar" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bed Availability -->
+            <div class="info-card">
+                <h5>
+                    <i class="fas fa-bed" style="color:#64B5F6"></i>
+                    Real-Time Bed Availability
+                </h5>
+                <div class="row g-3" id="bedSection">
+                    <div class="col-3">
+                        <div class="bed-card">
+                            <div class="number text-primary"
+                                 id="generalBeds">-</div>
+                            <div class="label">
+                                <i class="fas fa-bed me-1"></i>General
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="bed-card">
+                            <div class="number text-danger"
+                                 id="icuBeds">-</div>
+                            <div class="label">
+                                <i class="fas fa-procedures me-1"></i>ICU
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="bed-card">
+                            <div class="number text-warning"
+                                 id="emergencyBeds">-</div>
+                            <div class="label">
+                                <i class="fas fa-ambulance me-1"></i>Emergency
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="bed-card">
+                            <div class="number text-success"
+                                 id="ventilators">-</div>
+                            <div class="label">
+                                <i class="fas fa-lungs me-1"></i>Ventilators
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Doctors -->
+            <div class="info-card">
+                <h5>
+                    <i class="fas fa-user-md" style="color:#64B5F6"></i>
+                    Our Doctors
+                </h5>
+                <div id="doctorList">
+                    <div class="text-center py-3">
+                        <div class="spinner-border spinner-border-sm
+                                    text-primary"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews -->
+            <div class="info-card">
+                <h5>
+                    <i class="fas fa-star" style="color:#64B5F6"></i>
+                    Patient Reviews
+                </h5>
+                <div id="reviewList">
+                    <div class="text-center py-3">
+                        <div class="spinner-border spinner-border-sm
+                                    text-primary"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column (Sticky Sidebar) -->
+        <div class="col-lg-4">
+            <div class="sticky-sidebar">
+
+                <!-- Book Appointment -->
+                <div class="info-card">
+                    <h5>
+                        <i class="fas fa-calendar-check"
+                           style="color:#64B5F6"></i>
+                        Book Appointment
+                    </h5>
+                    <div id="loginBanner" class="login-banner"
+                         style="display:none">
+                        <i class="fas fa-lock me-2"></i>
+                        Please <a href="login.html">Login</a>
+                        to book an appointment or write a review.
+                    </div>
+                    <p class="text-muted small mb-3">
+                        Schedule a consultation with our top doctors
+                    </p>
+                    <button class="btn-book mb-3"
+                            onclick="openBookModal()">
+                        <i class="fas fa-calendar-plus me-2"></i>
+                        Book Appointment
+                    </button>
+                    <button class="btn-review"
+                            onclick="openReviewModal()">
+                        <i class="fas fa-star me-2"></i>
+                        Write a Review
+                    </button>
+                </div>
+
+                <!-- Hospital Contact Info -->
+                <div class="info-card">
+                    <h5>
+                        <i class="fas fa-info-circle"
+                           style="color:#64B5F6"></i>
+                        Hospital Information
+                    </h5>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span id="contact">-</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-globe"></i>
+                        <span id="website">-</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="address">-</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-rupee-sign"></i>
+                        <span id="costInfo">-</span>
+                    </div>
+                </div>
+
+                <!-- Similar Hospitals -->
+                <div class="info-card" id="similarSection"
+                     style="display:none">
+                    <h5>
+                        <i class="fas fa-hospital"
+                           style="color:#64B5F6"></i>
+                        Similar Hospitals
+                    </h5>
+                    <p class="text-muted small">
+                        Other hospitals in same district
+                    </p>
+                    <a href="javascript:history.back()"
+                       class="btn-book"
+                       style="display:block; text-align:center;
+                              text-decoration:none; padding:10px;">
+                        <i class="fas fa-search me-2"></i>
+                        Search More Hospitals
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Book Appointment Modal -->
+<div class="modal fade" id="bookModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar-plus me-2"></i>
+                    Book Appointment
+                </h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-success"
+                     id="bookSuccess" style="display:none">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Appointment booked successfully!
+                    Check your dashboard for details.
+                </div>
+                <div class="alert alert-danger"
+                     id="bookError" style="display:none">
+                    <i class="fas fa-times-circle me-2"></i>
+                    <span id="bookErrorMsg"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        Select Doctor
+                    </label>
+                    <select class="form-select" id="modalDoctor">
+                        <option value="">Choose a doctor...</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        Appointment Date
+                    </label>
+                    <input type="date" class="form-control"
+                           id="modalDate">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn-confirm"
+                        onclick="confirmBooking()">
+                    <i class="fas fa-check me-2"></i>Confirm Booking
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-star me-2"></i>
+                    Write a Review
+                </h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-success"
+                     id="reviewSuccess" style="display:none">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Review submitted successfully! Thank you.
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        Rating (1 - 10)
+                    </label>
+                    <input type="number" class="form-control"
+                           id="modalRating"
+                           min="1" max="10" step="0.1"
+                           placeholder="Enter rating e.g. 8.5">
+                    <small class="text-muted">
+                        1 = Poor, 10 = Excellent
+                    </small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        Your Experience
+                    </label>
+                    <textarea class="form-control"
+                              id="modalComment" rows="4"
+                              placeholder="Share your experience with this hospital..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn-confirm"
+                        onclick="submitReview()">
+                    <i class="fas fa-paper-plane me-2"></i>
+                    Submit Review
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script>
+    let hospitalId = null;
+    let hospitalDoctors = [];
+    let hospitalData = null;
+
+    window.onload = async function() {
+        checkLoginStatus();
+        const params = new URLSearchParams(window.location.search);
+        hospitalId = params.get('id');
+        if (!hospitalId) {
+            window.location.href = 'search.html';
+            return;
+        }
+        await loadHospital();
+        await loadDoctors();
+        await loadBeds();
+        await loadReviews();
+    };
+
+    function checkLoginStatus() {
+        if (isLoggedIn()) {
+            document.getElementById('navLogin').style.display = 'none';
+            document.getElementById('navLogout').style.display = 'block';
+            document.getElementById('navDashboard').style.display = 'block';
+            const role = localStorage.getItem('userRole');
+            if (role === 'SUPER_ADMIN' || role === 'HOSPITAL_ADMIN') {
+                document.getElementById('navAdmin').style.display = 'block';
+            }
+        } else {
+            document.getElementById('loginBanner').style.display = 'block';
+        }
+    }
+
+    async function loadHospital() {
+        try {
+            const h = await getHospitalById(hospitalId);
+            hospitalData = h;
+            document.title = h.name + ' - MediRank Karnataka';
+
+            // Header
+            document.getElementById('hospitalName').textContent = h.name;
+            document.getElementById('hospitalLocation').innerHTML =
+                `<i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                 ${h.city}, Karnataka`;
+            document.getElementById('rankScoreHeader').textContent =
+                h.rankScore ? h.rankScore.toFixed(1) : '0';
+
+            // Disease Section — MAIN FEATURE
+            buildDiseaseTags(h.specialization);
+
+            // Stats
+            document.getElementById('successRate').textContent =
+                h.successRate + '%';
+            document.getElementById('patientRating').textContent =
+                h.patientRating + '/10';
+            document.getElementById('doctorRating').textContent =
+                h.doctorRating + '/10';
+            document.getElementById('infraScore').textContent =
+                h.infrastructureScore + '/10';
+
+            // Progress bars
+            document.getElementById('srVal').textContent =
+                h.successRate + '%';
+            document.getElementById('srBar').style.width =
+                h.successRate + '%';
+            document.getElementById('prVal').textContent =
+                h.patientRating + '/10';
+            document.getElementById('prBar').style.width =
+                (h.patientRating * 10) + '%';
+            document.getElementById('drVal').textContent =
+                h.doctorRating + '/10';
+            document.getElementById('drBar').style.width =
+                (h.doctorRating * 10) + '%';
+            document.getElementById('irVal').textContent =
+                h.infrastructureScore + '/10';
+            document.getElementById('irBar').style.width =
+                (h.infrastructureScore * 10) + '%';
+            document.getElementById('costVal').textContent =
+                h.costEfficiency + '/10';
+            document.getElementById('costBar').style.width =
+                (h.costEfficiency * 10) + '%';
+
+            // Contact Info
+            document.getElementById('contact').textContent =
+                h.contact || 'Not available';
+            document.getElementById('website').textContent =
+                h.website || 'Not available';
+            document.getElementById('address').textContent =
+                h.address || h.city + ', Karnataka';
+
+            // Cost info based on costEfficiency
+            let costLabel = '';
+            if (h.costEfficiency >= 8.5) {
+                costLabel =
+                    '✅ Very Affordable (Budget < ₹5 Lakhs)';
+            } else if (h.costEfficiency >= 7.0) {
+                costLabel =
+                    '💰 Mid-range (Budget ₹5 - ₹10 Lakhs)';
+            } else {
+                costLabel =
+                    '💎 Premium (Budget > ₹10 Lakhs)';
+            }
+            document.getElementById('costInfo').textContent = costLabel;
+
+            // Show similar section
+            document.getElementById('similarSection').style.display = 'block';
+
+        } catch(e) {
+            document.getElementById('hospitalName').textContent =
+                'Hospital not found';
+        }
+    }
+
+    function buildDiseaseTags(specialization) {
+        const container = document.getElementById('diseaseTags');
+        if (!specialization) {
+            container.innerHTML =
+                '<p class="text-muted">General Medicine</p>';
+            return;
+        }
+        const diseases = specialization.split(',').map(d => d.trim());
+        container.innerHTML = diseases.map(d => `
+            <span class="disease-big-tag"
+                  onclick="searchByDisease('${d}')">
+                <i class="fas fa-circle-dot"></i>
+                ${d}
+            </span>`).join('');
+    }
+
+    function searchByDisease(disease) {
+        if (hospitalData) {
+            window.location.href =
+                `search.html?state=${encodeURIComponent(hospitalData.city)}`
+                + `&disease=${encodeURIComponent(disease)}`;
+        }
+    }
+
+    async function loadDoctors() {
+        try {
+            const doctors = await getDoctorsByHospital(hospitalId);
+            const list = document.getElementById('doctorList');
+            const modalSelect = document.getElementById('modalDoctor');
+
+            if (doctors.length === 0) {
+                list.innerHTML =
+                    '<p class="text-muted">No doctors listed yet.</p>';
+                return;
+            }
+
+            list.innerHTML = doctors.map(d => `
+            <div class="doctor-card">
+                <div>
+                    <div class="doctor-name">
+                        <i class="fas fa-user-md me-2"
+                           style="color:#64B5F6"></i>${d.name}
+                    </div>
+                    <small class="text-muted">
+                        ${d.specialization || 'General'} |
+                        ${d.qualification || ''} |
+                        ${d.experience || 0} yrs exp
+                    </small>
+                </div>
+                <div>
+                    <span class="badge"
+                          style="background:#E3F2FD;
+                                 color:#0d47a1;
+                                 font-size:0.85rem;">
+                        ⭐ ${d.rating || 0}/10
+                    </span>
+                </div>
+            </div>`).join('');
+
+            // Populate modal doctor dropdown
+            doctors.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.doctorId;
+                opt.textContent =
+                    d.name + ' — ' + (d.specialization || 'General');
+                modalSelect.appendChild(opt);
+            });
+
+            hospitalDoctors = doctors;
+        } catch(e) {
+            document.getElementById('doctorList').innerHTML =
+                '<p class="text-muted">Could not load doctors.</p>';
+        }
+    }
+
+    async function loadBeds() {
+        try {
+            const beds = await getBedsByHospital(hospitalId);
+            document.getElementById('generalBeds').textContent =
+                beds.generalBeds || 0;
+            document.getElementById('icuBeds').textContent =
+                beds.icuBeds || 0;
+            document.getElementById('emergencyBeds').textContent =
+                beds.emergencyBeds || 0;
+            document.getElementById('ventilators').textContent =
+                beds.ventilators || 0;
+        } catch(e) {
+            document.getElementById('generalBeds').textContent = 'N/A';
+            document.getElementById('icuBeds').textContent = 'N/A';
+            document.getElementById('emergencyBeds').textContent = 'N/A';
+            document.getElementById('ventilators').textContent = 'N/A';
+        }
+    }
+
+    async function loadReviews() {
+        try {
+            const reviews = await getReviewsByHospital(hospitalId);
+            const list = document.getElementById('reviewList');
+
+            if (reviews.length === 0) {
+                list.innerHTML = `
+                <p class="text-muted">
+                    No reviews yet.
+                    <a href="#" onclick="openReviewModal()">
+                        Be the first to review!
+                    </a>
+                </p>`;
+                return;
+            }
+
+            list.innerHTML = reviews.map(r => `
+            <div class="review-card">
+                <div class="d-flex justify-content-between mb-2">
+                    <div class="stars">
+                        ${'★'.repeat(Math.min(Math.round(r.rating), 10))}
+                        ${'☆'.repeat(Math.max(10 - Math.round(r.rating), 0))}
+                    </div>
+                    <strong style="color:#0d47a1;">${r.rating}/10</strong>
+                </div>
+                <p class="mb-1">${r.comment || 'No comment'}</p>
+                <small class="text-muted">
+                    <i class="fas fa-calendar me-1"></i>
+                    ${r.createdAt ?
+                        new Date(r.createdAt).toLocaleDateString('en-IN')
+                        : ''}
+                </small>
+            </div>`).join('');
+        } catch(e) {
+            document.getElementById('reviewList').innerHTML =
+                '<p class="text-muted">Could not load reviews.</p>';
+        }
+    }
+
+    function openBookModal() {
+        if (!isLoggedIn()) {
+            alert('Please login to book an appointment!');
+            window.location.href = 'login.html';
+            return;
+        }
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('modalDate').min = today;
+        document.getElementById('bookSuccess').style.display = 'none';
+        document.getElementById('bookError').style.display = 'none';
+        new bootstrap.Modal(
+            document.getElementById('bookModal')).show();
+    }
+
+    async function confirmBooking() {
+        const doctorId = document.getElementById('modalDoctor').value;
+        const date     = document.getElementById('modalDate').value;
+
+        if (!doctorId) {
+            document.getElementById('bookErrorMsg').textContent =
+                'Please select a doctor!';
+            document.getElementById('bookError').style.display = 'block';
+            return;
+        }
+        if (!date) {
+            document.getElementById('bookErrorMsg').textContent =
+                'Please select a date!';
+            document.getElementById('bookError').style.display = 'block';
+            return;
+        }
+
+        try {
+            const userId =
+                parseInt(localStorage.getItem('userId') || '1');
+            const result = await bookAppointment({
+                patientId: userId,
+                doctorId: parseInt(doctorId),
+                appointmentDate: date
+            });
+
+            if (result.appointmentId) {
+                document.getElementById('bookSuccess').style.display =
+                    'block';
+                document.getElementById('bookError').style.display =
+                    'none';
+                setTimeout(() => {
+                    bootstrap.Modal.getInstance(
+                        document.getElementById('bookModal')).hide();
+                }, 2500);
+            } else {
+                document.getElementById('bookErrorMsg').textContent =
+                    'Failed to book. Please try again.';
+                document.getElementById('bookError').style.display =
+                    'block';
+            }
+        } catch(e) {
+            document.getElementById('bookErrorMsg').textContent =
+                'Error booking appointment.';
+            document.getElementById('bookError').style.display = 'block';
+        }
+    }
+
+    function openReviewModal() {
+        if (!isLoggedIn()) {
+            alert('Please login to write a review!');
+            window.location.href = 'login.html';
+            return;
+        }
+        document.getElementById('reviewSuccess').style.display = 'none';
+        new bootstrap.Modal(
+            document.getElementById('reviewModal')).show();
+    }
+
+    async function submitReview() {
+        const rating  = document.getElementById('modalRating').value;
+        const comment = document.getElementById('modalComment').value;
+
+        if (!rating || rating < 1 || rating > 10) {
+            alert('Please enter a valid rating between 1 and 10!');
+            return;
+        }
+
+        try {
+            const userId =
+                parseInt(localStorage.getItem('userId') || '1');
+            const result = await addReview({
+                patientId: userId,
+                hospitalId: parseInt(hospitalId),
+                rating: parseFloat(rating),
+                comment: comment
+            });
+
+            if (result.reviewId) {
+                document.getElementById('reviewSuccess').style.display =
+                    'block';
+                setTimeout(() => {
+                    bootstrap.Modal.getInstance(
+                        document.getElementById('reviewModal')).hide();
+                    loadReviews();
+                }, 2000);
+            }
+        } catch(e) {
+            alert('Error submitting review. Please try again.');
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - MediRank Karnataka</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f8f9fa; }
+        .navbar {
+            background: #90CAF9;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 12px 0;
+        }
+         .navbar-brand {
+            color: white !important;
+            font-size: 1.4rem; font-weight: 800;
+        }
+        .nav-link { color: rgba(255,255,255,0.9) !important; font-weight: 500; }
+        .nav-link:hover { color: #666 !important; }
+        .nav-link.active { color: #1565c0 !important; font-weight: 700; }
+        .btn-nav { background: #64B5F6; color: white; border-radius: 25px;
+                   padding: 8px 20px; font-weight: 600; border: none; cursor: pointer; }
+        .btn-nav:hover { background: #1565c0; color: white; }
+
+
+
+        .admin-header {
+            background: linear-gradient(135deg, #F5FAFF, #E3F2FD);
+            border-bottom: 2px solid #90CAF9;
+            padding: 35px 0 25px;
+        }
+        .admin-header h1 {
+            font-size: 2rem; font-weight: 800; color: #1565c0;
+        }
+        .admin-header p { color: #666; }
+
+        .stat-card {
+            background: white; border-radius: 15px;
+            padding: 20px; text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border-top: 4px solid #64B5F6; margin-bottom: 20px;
+        }
+        .stat-number { font-size: 2rem; font-weight: 800; color: #64B5F6; }
+
+        .tab-section {
+            background: white; border-radius: 15px;
+            padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .nav-tabs .nav-link {
+            color: #666 !important; font-weight: 600;
+            border-radius: 10px 10px 0 0;
+        }
+        .nav-tabs .nav-link.active {
+            color: #64B5F6 !important;
+            background: #e8eaf6; border-color: #e8eaf6;
+        }
+
+        .form-label { font-weight: 600; color: #333; }
+        .form-control, .form-select {
+            border-radius: 10px; padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #64B5F6;
+            box-shadow: 0 0 0 3px rgba(26,35,126,0.1);
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #64B5F6, #1565c0);
+            color: white; border: none; border-radius: 10px;
+            padding: 12px 30px; font-weight: 700;
+        }
+        .btn-submit:hover { opacity: 0.9; color: white; }
+
+        .item-card {
+            background: #f8f9fa; border-radius: 10px;
+            padding: 12px 15px; margin-bottom: 10px;
+            border-left: 4px solid #64B5F6;
+            display: flex; justify-content: space-between;
+            align-items: center;
+        }
+        .btn-delete {
+            background: #fce4ec; color: #c62828;
+            border: none; border-radius: 8px;
+            padding: 5px 12px; font-size: 0.85rem; cursor: pointer;
+        }
+        .alert-custom {
+            border-radius: 10px; display: none; margin-bottom: 15px;
+        }
+        .role-info {
+            background: #e3f2fd; border-radius: 12px;
+            padding: 15px 20px; margin-bottom: 20px;
+            border-left: 4px solid #1976d2;
+        }
+        .section-divider {
+            border: none; border-top: 2px solid #e8eaf6; margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="fas fa-hospital-alt me-2"></i>MediRank 
+        </a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="index.html">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="search.html">Search</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="admin.html">Admin</a>
+                </li>
+                <li class="nav-item">
+                    <span class="nav-link text-warning fw-bold" id="adminRoleLabel"></span>
+                </li>
+                <li class="nav-item">
+                    <button class="btn btn-nav" onclick="logout()">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Header -->
+<section class="admin-header">
+    <div class="container">
+        <h1><i class="fas fa-cogs me-3"></i>Admin Panel</h1>
+        <p class="mb-0 mt-2 opacity-75" id="adminWelcome">
+            Manage hospitals, doctors, diseases and more
+        </p>
+    </div>
+</section>
+
+<!-- Stats -->
+<div class="container py-4">
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-number" id="statHospitals">-</div>
+                <div class="text-muted">Hospitals</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-number text-success" id="statDiseases">-</div>
+                <div class="text-muted">Diseases</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-number text-info" id="statDoctors">-</div>
+                <div class="text-muted">Doctors</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-number text-warning">Karnataka</div>
+                <div class="text-muted">State Focus</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-section">
+        <ul class="nav nav-tabs mb-4" id="adminTabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab"
+                        data-bs-target="#hospitalTab">
+                    <i class="fas fa-hospital me-2"></i>Hospitals
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab"
+                        data-bs-target="#doctorTab">
+                    <i class="fas fa-user-md me-2"></i>Doctors
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab"
+                        data-bs-target="#diseaseTab">
+                    <i class="fas fa-virus me-2"></i>Diseases
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab"
+                        data-bs-target="#bedTab">
+                    <i class="fas fa-bed me-2"></i>Beds
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- ==================== HOSPITAL TAB ==================== -->
+            <div class="tab-pane fade show active" id="hospitalTab">
+                <div class="row">
+
+                    <!-- Add Hospital Form — SUPER_ADMIN only -->
+                    <div class="col-md-6" id="addHospitalSection">
+                        <!-- filled by JS based on role -->
+                    </div>
+
+                    <!-- Hospital List -->
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-list me-2 text-primary"></i>
+                            All Hospitals in Karnataka
+                        </h6>
+                        <div id="hospList">
+                            <div class="text-center py-3">
+                                <div class="spinner-border text-primary spinner-border-sm"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== DOCTOR TAB ==================== -->
+            <div class="tab-pane fade" id="doctorTab">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-user-md me-2 text-primary"></i>
+                            Add New Doctor
+                        </h6>
+                        <div class="alert alert-success alert-custom"
+                             id="docSuccess">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Doctor added successfully!
+                        </div>
+                        <div class="alert alert-danger alert-custom"
+                             id="docError">
+                            <i class="fas fa-times-circle me-2"></i>
+                            <span id="docErrorMsg"></span>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <label class="form-label">Select Hospital</label>
+                                <select class="form-select" id="docHospital">
+                                    <option value="">Choose Hospital *</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Doctor Name *</label>
+                                <input type="text" class="form-control"
+                                       id="docName"
+                                       placeholder="e.g. Dr. Rajesh Kumar">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Specialization</label>
+                                <input type="text" class="form-control"
+                                       id="docSpec"
+                                       placeholder="e.g. Cardiologist">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Qualification</label>
+                                <input type="text" class="form-control"
+                                       id="docQual"
+                                       placeholder="e.g. MBBS, MD">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Experience (years)</label>
+                                <input type="number" class="form-control"
+                                       id="docExp" min="0" placeholder="0">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Rating (0-10)</label>
+                                <input type="number" class="form-control"
+                                       id="docRating" min="0" max="10"
+                                       step="0.1" placeholder="8.5">
+                            </div>
+                            <div class="col-12 mt-2">
+                                <button class="btn btn-submit w-100"
+                                        onclick="submitDoctor()">
+                                    <i class="fas fa-user-plus me-2"></i>
+                                    Add Doctor
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-list me-2 text-primary"></i>
+                            View Doctors by Hospital
+                        </h6>
+                        <select class="form-select mb-3"
+                                id="viewDocHospital"
+                                onchange="loadDoctorList()">
+                            <option value="">Choose Hospital</option>
+                        </select>
+                        <div id="doctorList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== DISEASE TAB ==================== -->
+            <div class="tab-pane fade" id="diseaseTab">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-plus me-2 text-primary"></i>
+                            Add New Disease
+                        </h6>
+                        <div class="alert alert-success alert-custom"
+                             id="diseaseSuccess">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Disease added successfully!
+                        </div>
+                        <div class="alert alert-danger alert-custom"
+                             id="diseaseError">
+                            <i class="fas fa-times-circle me-2"></i>
+                            Disease already exists!
+                        </div>
+                        <div class="input-group">
+                            <input type="text" class="form-control"
+                                   id="diseaseName"
+                                   placeholder="Enter disease name">
+                            <button class="btn btn-submit"
+                                    style="border-radius:0 10px 10px 0;"
+                                    onclick="submitDisease()">
+                                <i class="fas fa-plus me-1"></i>Add
+                            </button>
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                Quick add common diseases:
+                            </small>
+                            <div class="mt-2 d-flex flex-wrap gap-2">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill"
+                                        onclick="quickAddDisease('Thyroid Disorder')">
+                                    + Thyroid
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill"
+                                        onclick="quickAddDisease('Blood Pressure')">
+                                    + Blood Pressure
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill"
+                                        onclick="quickAddDisease('Asthma')">
+                                    + Asthma
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill"
+                                        onclick="quickAddDisease('Anemia')">
+                                    + Anemia
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-list me-2 text-primary"></i>
+                            All Diseases
+                            <span class="badge bg-primary ms-2"
+                                  id="diseaseCount">0</span>
+                        </h6>
+                        <div id="diseaseList">
+                            <div class="text-center py-3">
+                                <div class="spinner-border text-primary
+                                            spinner-border-sm"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== BED TAB ==================== -->
+            <div class="tab-pane fade" id="bedTab">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-bed me-2 text-primary"></i>
+                            Update Bed Availability
+                        </h6>
+                        <div class="alert alert-success alert-custom"
+                             id="bedSuccess">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Bed availability updated successfully!
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <label class="form-label">Select Hospital</label>
+                                <select class="form-select" id="bedHospital">
+                                    <option value="">Choose Hospital *</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">
+                                    <i class="fas fa-bed text-primary me-1"></i>
+                                    General Beds
+                                </label>
+                                <input type="number" class="form-control"
+                                       id="generalBeds" min="0" value="0">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">
+                                    <i class="fas fa-procedures text-danger me-1"></i>
+                                    ICU Beds
+                                </label>
+                                <input type="number" class="form-control"
+                                       id="icuBeds" min="0" value="0">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">
+                                    <i class="fas fa-ambulance text-warning me-1"></i>
+                                    Emergency Beds
+                                </label>
+                                <input type="number" class="form-control"
+                                       id="emergencyBeds" min="0" value="0">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">
+                                    <i class="fas fa-lungs text-success me-1"></i>
+                                    Ventilators
+                                </label>
+                                <input type="number" class="form-control"
+                                       id="ventilators" min="0" value="0">
+                            </div>
+                            <div class="col-12 mt-2">
+                                <button class="btn btn-submit w-100"
+                                        onclick="submitBeds()">
+                                    <i class="fas fa-save me-2"></i>
+                                    Update Bed Availability
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-eye me-2 text-primary"></i>
+                            Current Bed Status
+                        </h6>
+                        <select class="form-select mb-3"
+                                id="viewBedHospital"
+                                onchange="loadBedInfo()">
+                            <option value="">Choose Hospital</option>
+                        </select>
+                        <div id="bedInfo"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script>
+
+    let hospitals = [];
+    let currentRole = '';
+
+    // ===================== PAGE LOAD =====================
+    window.onload = function() {
+
+        // Check login
+        if (!isLoggedIn()) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        // Check role
+        currentRole = localStorage.getItem('userRole');
+        if (currentRole === 'PATIENT') {
+            window.location.href = 'index.html';
+            return;
+        }
+
+        // Show role in navbar
+        document.getElementById('adminRoleLabel').textContent =
+            currentRole === 'SUPER_ADMIN' ? '👑 Super Admin' : '🏥 Hospital Admin';
+
+        // Show welcome message
+        const name = localStorage.getItem('userName');
+        document.getElementById('adminWelcome').textContent =
+            'Welcome ' + name + ' — Manage Karnataka hospitals';
+
+        // Load data
+        loadStats();
+        loadHospitals();
+        loadDiseases();
+
+        // Show/Hide Add Hospital based on role
+        setupHospitalSection();
+    };
+
+    // ===================== ROLE-BASED HOSPITAL SECTION =====================
+    function setupHospitalSection() {
+        const section = document.getElementById('addHospitalSection');
+
+        if (currentRole === 'SUPER_ADMIN') {
+            // Super Admin — show full add hospital form
+            section.innerHTML = `
+            <h6 class="fw-bold mb-3">
+                <i class="fas fa-plus me-2 text-primary"></i>
+                Add New Hospital
+            </h6>
+            <div class="alert alert-success alert-custom" id="hospSuccess">
+                <i class="fas fa-check-circle me-2"></i>
+                Hospital added successfully!
+            </div>
+            <div class="alert alert-danger alert-custom" id="hospError">
+                <i class="fas fa-times-circle me-2"></i>
+                <span id="hospErrorMsg">Error adding hospital.</span>
+            </div>
+            <div class="row g-2">
+                <div class="col-12">
+                    <label class="form-label">Hospital Name *</label>
+                    <input type="text" class="form-control"
+                           id="hospName" placeholder="e.g. Apollo Hospital Bangalore">
+                </div>
+                <div class="col-6">
+                    <label class="form-label">District *</label>
+                    <select class="form-select" id="hospState">
+                        <option value="">Select District</option>
+                        <option>Bangalore Urban</option>
+                        <option>Bangalore Rural</option>
+                        <option>Mysuru</option>
+                        <option>Mangaluru</option>
+                        <option>Hubli-Dharwad</option>
+                        <option>Belagavi</option>
+                        <option>Shivamogga</option>
+                        <option>Tumakuru</option>
+                        <option>Davanagere</option>
+                        <option>Ballari</option>
+                        <option>Raichur</option>
+                        <option>Kalaburagi</option>
+                        <option>Hassan</option>
+                        <option>Kodagu</option>
+                        <option>Udupi</option>
+                        <option>Chikkamagaluru</option>
+                        <option>Kolar</option>
+                        <option>Chikkaballapur</option>
+                        <option>Ramanagara</option>
+                        <option>Mandya</option>
+                        <option>Chamrajnagar</option>
+                        <option>Koppal</option>
+                        <option>Gadag</option>
+                        <option>Haveri</option>
+                        <option>Uttara Kannada</option>
+                        <option>Bidar</option>
+                        <option>Yadgir</option>
+                        <option>Vijayapura</option>
+                        <option>Bagalkot</option>
+                        <option>Chitradurga</option>
+                    </select>
+                </div>
+                <div class="col-6">
+                    <label class="form-label">City/Town</label>
+                    <input type="text" class="form-control"
+                           id="hospCity" placeholder="e.g. Bangalore">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Address</label>
+                    <input type="text" class="form-control"
+                           id="hospAddress" placeholder="Full address">
+                </div>
+                <div class="col-6">
+                    <label class="form-label">Contact Number</label>
+                    <input type="text" class="form-control"
+                           id="hospContact" placeholder="080-XXXXXXXX">
+                </div>
+                <div class="col-6">
+                    <label class="form-label">Website</label>
+                    <input type="text" class="form-control"
+                           id="hospWebsite" placeholder="www.hospital.com">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Specialization</label>
+                    <input type="text" class="form-control"
+                           id="hospSpec"
+                           placeholder="e.g. Heart Disease, Cancer, Neurology">
+                </div>
+                <div class="col-6">
+                    <label class="form-label">Success Rate (%)</label>
+                    <input type="number" class="form-control"
+                           id="hospSuccessRate"
+                           min="0" max="100" value="80">
+                </div>
+                <div class="col-6">
+                    <label class="form-label">Doctor Rating (/10)</label>
+                    <input type="number" class="form-control"
+                           id="hospDocRating"
+                           min="0" max="10" step="0.1" value="8.0">
+                </div>
+                <div class="col-6">
+                    <label class="form-label">Patient Rating (/10)</label>
+                    <input type="number" class="form-control"
+                           id="hospPatRating"
+                           min="0" max="10" step="0.1" value="8.0">
+                </div>
+                <div class="col-6">
+                    <label class="form-label">Infrastructure (/10)</label>
+                    <input type="number" class="form-control"
+                           id="hospInfra"
+                           min="0" max="10" step="0.1" value="8.0">
+                </div>
+                <div class="col-6">
+                    <label class="form-label">Cost Efficiency (/10)</label>
+                    <input type="number" class="form-control"
+                           id="hospCost"
+                           min="0" max="10" step="0.1" value="7.0">
+                    <small class="text-muted">
+                        10 = very affordable, 1 = very expensive
+                    </small>
+                </div>
+                <div class="col-12 mt-2">
+                    <button class="btn btn-submit w-100"
+                            onclick="submitHospital()">
+                        <i class="fas fa-hospital me-2"></i>
+                        Add Hospital to Karnataka
+                    </button>
+                </div>
+            </div>`;
+
+        } else {
+            // Hospital Admin — cannot add hospitals
+            section.innerHTML = `
+            <div class="role-info">
+                <h6 class="fw-bold text-primary mb-2">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Access Information
+                </h6>
+                <p class="mb-2">You are logged in as <strong>Hospital Admin</strong>.</p>
+                <p class="mb-0 text-muted">
+                    Only <strong>Super Admin</strong> can add or delete hospitals.
+                    You can manage doctors, update bed availability,
+                    and view appointments for your hospital.
+                </p>
+            </div>
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-tasks me-2"></i>
+                <strong>Your permissions:</strong>
+                <ul class="mb-0 mt-2">
+                    <li>✅ Add and manage doctors</li>
+                    <li>✅ Update bed availability</li>
+                    <li>✅ Add diseases</li>
+                    <li>❌ Add new hospitals</li>
+                    <li>❌ Delete hospitals</li>
+                </ul>
+            </div>`;
+        }
+    }
+
+    // ===================== LOAD STATS =====================
+    async function loadStats() {
+        try {
+            const h = await getRankedHospitals();
+            document.getElementById('statHospitals').textContent = h.length;
+            const d = await getAllDiseases();
+            document.getElementById('statDiseases').textContent = d.length;
+        } catch(e) {}
+    }
+
+    // ===================== LOAD HOSPITALS =====================
+    async function loadHospitals() {
+        try {
+            hospitals = await getRankedHospitals();
+            const hospList = document.getElementById('hospList');
+            const docSelect = document.getElementById('docHospital');
+            const bedSelect = document.getElementById('bedHospital');
+            const viewDocSelect = document.getElementById('viewDocHospital');
+            const viewBedSelect = document.getElementById('viewBedHospital');
+
+            // Populate all hospital dropdowns
+            hospitals.forEach(h => {
+                [docSelect, bedSelect, viewDocSelect, viewBedSelect]
+                    .forEach(sel => {
+                        const opt = document.createElement('option');
+                        opt.value = h.hospitalId;
+                        opt.textContent = h.name + ' (' + h.city + ')';
+                        sel.appendChild(opt);
+                    });
+            });
+
+            // Show hospital list
+            if (hospitals.length === 0) {
+                hospList.innerHTML =
+                    '<p class="text-muted">No hospitals yet.</p>';
+                return;
+            }
+
+            hospList.innerHTML = hospitals.map((h, i) => `
+            <div class="item-card">
+                <div>
+                    <div class="fw-bold">
+                        <span class="badge bg-primary me-2">#${i+1}</span>
+                        ${h.name}
+                    </div>
+                    <small class="text-muted">
+                        <i class="fas fa-map-marker-alt me-1"></i>
+                        ${h.city}, Karnataka
+                    </small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-success me-2">
+                        Score: ${h.rankScore ? h.rankScore.toFixed(1) : '0'}
+                    </span>
+                    ${currentRole === 'SUPER_ADMIN' ? `
+                    <button class="btn-delete"
+                            onclick="deleteHospital(${h.hospitalId})">
+                        <i class="fas fa-trash"></i>
+                    </button>` : ''}
+                </div>
+            </div>`).join('');
+
+        } catch(e) {
+            document.getElementById('hospList').innerHTML =
+                '<p class="text-danger">Error loading hospitals.</p>';
+        }
+    }
+
+    // ===================== ADD HOSPITAL (SUPER ADMIN ONLY) =====================
+    async function submitHospital() {
+        const name = document.getElementById('hospName').value.trim();
+        const district = document.getElementById('hospState').value;
+        const city = document.getElementById('hospCity').value.trim();
+
+        if (!name || !district) {
+            alert('Please fill Hospital Name and District!');
+            return;
+        }
+
+        const btn = event.target;
+        btn.innerHTML =
+            '<i class="fas fa-spinner fa-spin me-2"></i>Adding...';
+        btn.disabled = true;
+
+        try {
+            const result = await addHospital({
+                name: name,
+                state: 'Karnataka',
+                city: district,
+                address: document.getElementById('hospAddress').value,
+                contact: document.getElementById('hospContact').value,
+                website: document.getElementById('hospWebsite').value,
+                specialization: document.getElementById('hospSpec').value,
+                successRate: parseFloat(
+                    document.getElementById('hospSuccessRate').value) || 80,
+                doctorRating: parseFloat(
+                    document.getElementById('hospDocRating').value) || 8,
+                patientRating: parseFloat(
+                    document.getElementById('hospPatRating').value) || 8,
+                infrastructureScore: parseFloat(
+                    document.getElementById('hospInfra').value) || 8,
+                costEfficiency: parseFloat(
+                    document.getElementById('hospCost').value) || 7
+            });
+
+            if (result.hospitalId) {
+                document.getElementById('hospSuccess').style.display = 'block';
+                document.getElementById('hospName').value = '';
+                document.getElementById('hospState').value = '';
+                document.getElementById('hospCity').value = '';
+                document.getElementById('hospAddress').value = '';
+                document.getElementById('hospContact').value = '';
+                document.getElementById('hospWebsite').value = '';
+                document.getElementById('hospSpec').value = '';
+                setTimeout(() => {
+                    document.getElementById('hospSuccess').style.display = 'none';
+                    location.reload();
+                }, 2000);
+            } else {
+                document.getElementById('hospErrorMsg').textContent =
+                    'Failed to add hospital. Check all fields.';
+                document.getElementById('hospError').style.display = 'block';
+            }
+        } catch(e) {
+            document.getElementById('hospErrorMsg').textContent =
+                'Error: ' + e.message;
+            document.getElementById('hospError').style.display = 'block';
+        }
+
+        btn.innerHTML =
+            '<i class="fas fa-hospital me-2"></i>Add Hospital to Karnataka';
+        btn.disabled = false;
+    }
+
+    // ===================== DELETE HOSPITAL =====================
+    async function deleteHospital(id) {
+        if (!confirm('Are you sure you want to delete this hospital?')) return;
+        try {
+            const token = localStorage.getItem('token');
+            await fetch(`http://localhost:8081/api/hospitals/delete/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            alert('Hospital deleted successfully!');
+            location.reload();
+        } catch(e) {
+            alert('Error deleting hospital!');
+        }
+    }
+
+    // ===================== ADD DOCTOR =====================
+    async function submitDoctor() {
+        const hospitalId = document.getElementById('docHospital').value;
+        const name = document.getElementById('docName').value.trim();
+
+        if (!hospitalId || !name) {
+            alert('Please select hospital and enter doctor name!');
+            return;
+        }
+
+        try {
+            const result = await addDoctor({
+                hospitalId: parseInt(hospitalId),
+                name: name,
+                specialization: document.getElementById('docSpec').value,
+                qualification: document.getElementById('docQual').value,
+                experience: parseInt(
+                    document.getElementById('docExp').value) || 0,
+                rating: parseFloat(
+                    document.getElementById('docRating').value) || 0
+            });
+
+            if (result.doctorId) {
+                document.getElementById('docSuccess').style.display = 'block';
+                document.getElementById('docName').value = '';
+                document.getElementById('docSpec').value = '';
+                document.getElementById('docQual').value = '';
+                document.getElementById('docExp').value = '';
+                document.getElementById('docRating').value = '';
+                setTimeout(() => {
+                    document.getElementById('docSuccess').style.display = 'none';
+                }, 2500);
+                // Update doctor count
+                const countEl = document.getElementById('statDoctors');
+                countEl.textContent = parseInt(countEl.textContent || 0) + 1;
+            } else {
+                document.getElementById('docErrorMsg').textContent =
+                    'Failed to add doctor.';
+                document.getElementById('docError').style.display = 'block';
+            }
+        } catch(e) {
+            document.getElementById('docErrorMsg').textContent =
+                'Error adding doctor: ' + e.message;
+            document.getElementById('docError').style.display = 'block';
+        }
+    }
+
+    // ===================== VIEW DOCTORS =====================
+    async function loadDoctorList() {
+        const hospitalId = document.getElementById('viewDocHospital').value;
+        if (!hospitalId) return;
+
+        const list = document.getElementById('doctorList');
+        list.innerHTML = '<div class="text-center"><div class="spinner-border text-primary spinner-border-sm"></div></div>';
+
+        try {
+            const doctors = await getDoctorsByHospital(hospitalId);
+            document.getElementById('statDoctors').textContent =
+                doctors.length;
+
+            if (doctors.length === 0) {
+                list.innerHTML =
+                    '<p class="text-muted">No doctors added yet.</p>';
+                return;
+            }
+            list.innerHTML = doctors.map(d => `
+            <div class="item-card">
+                <div>
+                    <div class="fw-bold">
+                        <i class="fas fa-user-md me-2 text-primary"></i>
+                        ${d.name}
+                    </div>
+                    <small class="text-muted">
+                        ${d.specialization || 'General'} |
+                        ${d.qualification || 'N/A'} |
+                        ${d.experience || 0} yrs exp
+                    </small>
+                </div>
+                <span class="badge bg-warning text-dark">
+                    ⭐ ${d.rating || 0}/10
+                </span>
+            </div>`).join('');
+        } catch(e) {
+            list.innerHTML =
+                '<p class="text-danger">Error loading doctors.</p>';
+        }
+    }
+
+    // ===================== ADD DISEASE =====================
+    async function submitDisease() {
+        const name = document.getElementById('diseaseName').value.trim();
+        if (!name) { alert('Enter disease name!'); return; }
+        await addDiseaseToServer(name);
+    }
+
+    async function quickAddDisease(name) {
+        await addDiseaseToServer(name);
+    }
+
+    async function addDiseaseToServer(name) {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(
+                `http://localhost:8081/api/diseases/add?diseaseName=`
+                + encodeURIComponent(name), {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const result = await response.json();
+
+            if (result.diseaseId) {
+                document.getElementById('diseaseSuccess').style.display = 'block';
+                document.getElementById('diseaseName').value = '';
+                setTimeout(() => {
+                    document.getElementById('diseaseSuccess').style.display = 'none';
+                    loadDiseases();
+                }, 1500);
+            } else {
+                document.getElementById('diseaseError').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('diseaseError').style.display = 'none';
+                }, 2000);
+            }
+        } catch(e) {
+            alert('Error adding disease!');
+        }
+    }
+
+    // ===================== LOAD DISEASES =====================
+    async function loadDiseases() {
+        try {
+            const diseases = await getAllDiseases();
+            const list = document.getElementById('diseaseList');
+            document.getElementById('statDiseases').textContent =
+                diseases.length;
+            document.getElementById('diseaseCount').textContent =
+                diseases.length;
+
+            if (diseases.length === 0) {
+                list.innerHTML =
+                    '<p class="text-muted">No diseases yet.</p>';
+                return;
+            }
+            list.innerHTML = `
+            <div style="max-height:350px; overflow-y:auto;">
+                ${diseases.map(d => `
+                <div class="item-card">
+                    <div class="fw-bold">
+                        <i class="fas fa-virus me-2 text-danger"></i>
+                        ${d.diseaseName}
+                    </div>
+                    <button class="btn-delete"
+                            onclick="deleteDisease(${d.diseaseId})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>`).join('')}
+            </div>`;
+        } catch(e) {}
+    }
+
+    // ===================== DELETE DISEASE =====================
+    async function deleteDisease(id) {
+        if (!confirm('Delete this disease?')) return;
+        try {
+            const token = localStorage.getItem('token');
+            await fetch(
+                `http://localhost:8081/api/diseases/delete/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            loadDiseases();
+        } catch(e) {
+            alert('Error deleting disease!');
+        }
+    }
+
+    // ===================== UPDATE BEDS =====================
+    async function submitBeds() {
+        const hospitalId = document.getElementById('bedHospital').value;
+        if (!hospitalId) {
+            alert('Please select a hospital!');
+            return;
+        }
+        try {
+            const token = localStorage.getItem('token');
+            await fetch('http://localhost:8081/api/beds/update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    hospitalId: parseInt(hospitalId),
+                    generalBeds: parseInt(
+                        document.getElementById('generalBeds').value) || 0,
+                    icuBeds: parseInt(
+                        document.getElementById('icuBeds').value) || 0,
+                    emergencyBeds: parseInt(
+                        document.getElementById('emergencyBeds').value) || 0,
+                    ventilators: parseInt(
+                        document.getElementById('ventilators').value) || 0
+                })
+            });
+            document.getElementById('bedSuccess').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('bedSuccess').style.display = 'none';
+            }, 2500);
+        } catch(e) {
+            alert('Error updating beds!');
+        }
+    }
+
+    // ===================== VIEW BED INFO =====================
+    async function loadBedInfo() {
+        const hospitalId = document.getElementById('viewBedHospital').value;
+        if (!hospitalId) return;
+
+        try {
+            const beds = await getBedsByHospital(hospitalId);
+            document.getElementById('bedInfo').innerHTML = `
+            <div class="row g-2">
+                <div class="col-6">
+                    <div class="item-card">
+                        <div>
+                            <i class="fas fa-bed text-primary me-1"></i>
+                            General Beds
+                        </div>
+                        <strong class="text-primary fs-5">
+                            ${beds.generalBeds || 0}
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="item-card">
+                        <div>
+                            <i class="fas fa-procedures text-danger me-1"></i>
+                            ICU Beds
+                        </div>
+                        <strong class="text-danger fs-5">
+                            ${beds.icuBeds || 0}
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="item-card">
+                        <div>
+                            <i class="fas fa-ambulance text-warning me-1"></i>
+                            Emergency
+                        </div>
+                        <strong class="text-warning fs-5">
+                            ${beds.emergencyBeds || 0}
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="item-card">
+                        <div>
+                            <i class="fas fa-lungs text-success me-1"></i>
+                            Ventilators
+                        </div>
+                        <strong class="text-success fs-5">
+                            ${beds.ventilators || 0}
+                        </strong>
+                    </div>
+                </div>
+            </div>`;
+        } catch(e) {
+            document.getElementById('bedInfo').innerHTML =
+                '<p class="text-muted">No bed info found for this hospital.</p>';
+        }
+    }
+
+</script>
+</body>
+</html>
