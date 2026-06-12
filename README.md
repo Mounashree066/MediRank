@@ -4,22 +4,6 @@
 
 ---
 
-## 📌 Table of Contents
-
-- [Overview](#overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Database Design](#database-design)
-- [Ranking Algorithm](#ranking-algorithm)
-- [API Endpoints](#api-endpoints)
-- [Frontend Pages](#frontend-pages)
-- [Role-Based Access](#role-based-access)
-- [Setup & Installation](#setup--installation)
-- [Screenshots](#screenshots)
-
----
-
 ## 📖 Overview
 
 **MediRank** is a Smart Hospital Ranking and Disease Recommendation System built specifically for **Karnataka**, covering all **30 districts**. Patients can search hospitals by district, filter by disease specialization and budget, view ranked results, check real-time bed availability, book appointments, and write reviews.
